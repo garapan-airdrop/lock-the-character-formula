@@ -29,11 +29,17 @@ function pickOutputDir(): string {
   }
 }
 
-// The bounty gate: entry.txt must be 1-1000 UTF-8 characters.
-// Fail loudly rather than ship a formula that breaks its own rules.
+// The bounty gate: entry.txt must be 1-1000 UTF-8 characters,
+// trailing newline included. Fail loudly rather than ship a formula
+// that breaks its own rules, and check all seven steps survived.
 const chars = [...FORMULA].length;
-if (chars < 1 || chars > 1000) {
-  throw new Error(`formula breaks the gate: ${chars} chars`);
+if (chars < 1 || chars + 1 > 1000) {
+  throw new Error(`formula breaks the gate: ${chars} chars + newline`);
+}
+for (const step of ["1 ANCHOR", "2 SHEET", "3 SHOT", "4 LOCK", "5 SOUND", "6 QC", "7 DRIFT"]) {
+  if (!FORMULA.includes(step)) {
+    throw new Error(`formula is missing step: ${step}`);
+  }
 }
 
 const dir = pickOutputDir();
